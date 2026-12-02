@@ -1,0 +1,14 @@
+{
+  "name": "css-shorts-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automated pipeline that turns pure-CSS game effects into vertical coding Shorts (live-typed code + original lo-fi music).",
+  "type": "module",
+  "scripts": {
+    "build": "tools/build.sh",
+    "preview": "tools/preview.sh"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

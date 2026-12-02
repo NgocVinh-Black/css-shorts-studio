@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0820; }
+  body { font-family: "Noto Sans", sans-serif; color: #fff; position: relative; }
+  #bg { position: absolute; inset: 0;
+    background:
+      radial-gradient(900px 700px at 50% 28%, var(--glow, rgba(255,150,40,.14)), transparent 70%),
+      radial-gradient(900px 900px at 50% 100%, rgba(120,80,255,.16), transparent 70%),
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px) 0 0/60px 60px,
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px) 0 0/60px 60px,
+      #0b0820; }
+  .abs { position: absolute; left: 0; top: 0; }
+  #title { right: 0; text-align: center; font-weight: 800; font-size: 84px; line-height: 1.15; letter-spacing: -1px; z-index: 20; }
+  #title small { display: block; font-size: 44px; font-weight: 500; color: #b3a9d6; letter-spacing: 0; margin-top: 14px; }
+  .inst { position: absolute; left: 0; top: 0; }
+  #code { right: 50px; left: 50px; height: 860px; border-radius: 28px; z-index: 10;
+    background: rgba(16,13,34,.94); border: 2px solid rgba(255,255,255,.08);
+    box-shadow: 0 30px 80px rgba(0,0,0,.6); overflow: hidden; }
+  #code .bar { height: 70px; display: flex; align-items: center; gap: 14px; padding: 0 30px;
+    border-bottom: 2px solid rgba(255,255,255,.06); position: relative; z-index: 2; background: rgb(16,13,34); }
+  #code .dot { width: 20px; height: 20px; border-radius: 50%; }
+  #code .fname { margin-left: 18px; color: #7d84a8; font-family: "Geist Mono", monospace; font-size: 28px; }
+  #viewport { position: absolute; top: 70px; bottom: 0; left: 0; right: 0; overflow: hidden; }
+  #lines { padding: 24px 36px; font-family: "Geist Mono", "Noto Sans Mono", monospace; font-size: 33px; line-height: 48px; white-space: pre; }
+  .sel { color: #ff7ad9; } .prop { color: #7ee7ff; } .val { color: #ffd479; } .pun { color: #8b90ad; } .num { color: #b8f27c; } .str { color: #ffb38a; }
+  .caret { display: inline-block; width: 4px; height: 40px; background: #fff; vertical-align: -8px; margin-left: 2px; }
+  #step { right: 0; text-align: center; font-size: 46px; font-weight: 700; z-index: 20; }
+  #step span { background: rgba(30,24,56,.85); border: 2px solid rgba(255,255,255,.12); padding: 14px 34px; border-radius: 60px; }
+  #game { width: 1080px; height: 1920px; }
+  #outro { right: 0; text-align: center; font-size: 60px; font-weight: 800; z-index: 20; }
+  #outro small { display: block; font-size: 40px; font-weight: 500; color: #b3a9d6; margin-top: 16px; }
+  .ground { position: absolute; left: 0; right: 0; height: 520px;
+    background: linear-gradient(#3f8f3a 0 26px, #2d6b2b 26px 36px, #5a3a22 36px); }
+  .ground::after { content: ""; position: absolute; inset: 36px 0 0;
+    background: repeating-linear-gradient(90deg, transparent 0 88px, rgba(0,0,0,.18) 88px 92px),
+                repeating-linear-gradient(transparent 0 88px, rgba(0,0,0,.14) 88px 92px); }
+  .star { position: absolute; width: 6px; height: 6px; background: #fff; border-radius: 50%; }
+</style>
+<script>
+  const FXNAME = new URLSearchParams(location.search).get("fx");
+  document.write(`<script src="fx/${FXNAME}.js"><\/script>`);
+</script>
+<style id="live"></style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="game" class="abs"></div>
+<div id="title" class="abs"></div>
+<div id="step" class="abs"><span></span></div>
+<div id="hero" class="inst"></div>
+<div id="code" class="abs">
+  <div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div><div class="fname"></div></div>
+  <div id="viewport"><div id="lines"></div></div>
+</div>
+<div id="outro" class="abs"></div>
+
+<script>
+const LANG = new URLSearchParams(location.search).get("lang") || "en";
+document.documentElement.lang = LANG;
+const T = (o) => typeof o === "string" ? o : o[LANG];
+const COMMON = {
+  en: { how: "How to make it", outro: "Save this for later!<small>Follow for more CSS game assets</small>", game: "Drop it into your game" },
+  vi: { how: "Cách làm", outro: "Lưu lại để dùng nhé!<small>Follow để xem thêm asset game bằng CSS</small>", game: "Thả vào game của bạn" },
+}[LANG];
+if (FX.bgGlow) document.body.style.setProperty("--glow", FX.bgGlow);
+
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2; };
+const seg = (t, a, b) => ease((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+function place(el, x, y, s = 1, o = 1) { el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; el.style.opacity = o; }
+
+// ---------- timeline ----------
+const CODE = FX.code, FULL_CSS = CODE.join("\n");
+const CPS = FX.cps || 58, GAP = .8;
+const CODE_START = 3.4;
+let tt = CODE_START + .5;
+const STEPS = FX.steps.map(s => {
+  const chars = CODE.slice(s.from, s.to).reduce((n, l) => n + l.length, 0);
+  const st = { ...s, label: T(s.label), t0: tt, t1: tt + chars / CPS };
+  tt = st.t1 + GAP; return st;
+});
+const CODE_END = STEPS.at(-1).t1 + (FX.hold || 2.0);
+const GAME_END = CODE_END + (FX.gameDur || 5.0);
+const DURATION = GAME_END + 2.6;
+window.DURATION = DURATION;
+const lineDone = [], lineStart = [];
+STEPS.forEach(s => {
+  const ls = CODE.slice(s.from, s.to), total = ls.reduce((n, l) => n + l.length, 0);
+  let acc = 0;
+  ls.forEach((l, i) => {
+    lineStart[s.from + i] = s.t0 + (s.t1 - s.t0) * acc / total;
+    acc += l.length;
+    lineDone[s.from + i] = s.t0 + (s.t1 - s.t0) * acc / total;
+  });
+});
+// when does animation `name` become valid? the line that ends the declaration naming it
+const animStart = {};
+function startOf(name) {
+  if (animStart[name] != null) return animStart[name];
+  const alias = FX.clock?.[name];
+  if (alias) return (animStart[name] = startOf(alias));
+  const re = new RegExp(`animation(-name)?:.*\\b${name}\\b`);
+  let i = CODE.findIndex(l => re.test(l));
+  if (i < 0) return (animStart[name] = 0);
+  while (i < CODE.length - 1 && !/;\s*$/.test(CODE[i])) i++;
+  return (animStart[name] = lineDone[i]);
+}
+
+// ---------- code panel ----------
+$("code").querySelector(".fname").textContent = FX.file || "style.css";
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function highlight(line) {
+  const re = /(\s+)|("[^"]*"?)|(#[0-9a-fA-F]{1,8}\b|#[0-9a-fA-F]*$)|(-?\.?\d+(?:\.\d+)?(?:px|s|%|deg|vh|vw|em)?)|([\w-]+(?=\s*:(?!:)))|(@[\w-]+|\.[\w-]+(?:::?[\w-]+)?|::[\w-]+|:[\w-]+(?=\()|\b(?:to|from)\b)|([{}();,:/+>*])|([^\s{}();,:/+>*"]+)/g;
+  let out = "", m;
+  while ((m = re.exec(line))) {
+    const [, ws, str, hx, num, prop, sel, pun, word] = m;
+    if (ws) out += ws;
+    else if (str) out += `<span class="str">${esc(str)}</span>`;
+    else if (hx) out += `<span class="val">${hx}</span>`;
+    else if (num) out += `<span class="num">${num}</span>`;
+    else if (prop) out += `<span class="prop">${prop}</span>`;
+    else if (sel) out += `<span class="sel">${sel}</span>`;
+    else if (pun) out += `<span class="pun">${esc(pun)}</span>`;
+    else out += esc(word);
+  }
+  return out;
+}
+const LH = 48, VIEW_LINES = 15;
+let scrollPos = 0;
+function renderCode(t) {
+  let html = "", caretPlaced = false, visible = 0, caretLine = 0;
+  const cur = STEPS.findIndex((s, i) => t >= s.t0 - .4 && t < (STEPS[i + 1]?.t0 ?? 99) - .4);
+  CODE.forEach((line, i) => {
+    if (t < lineStart[i]) return;
+    visible++;
+    const n = Math.floor(line.length * clamp((t - lineStart[i]) / (lineDone[i] - lineStart[i])));
+    const s = STEPS.findIndex(s => i >= s.from && i < s.to);
+    let h = highlight(line.slice(0, n));
+    if (!caretPlaced && t < lineDone[i] + .05) {
+      h += `<span class="caret" style="opacity:${(Math.floor(t * 4) % 2 || n < line.length) ? 1 : 0}"></span>`;
+      caretPlaced = true; caretLine = visible;
+    }
+    html += `<div style="opacity:${(cur === -1 || s === cur) ? 1 : .38}">${h || " "}</div>`;
+  });
+  if (!caretPlaced) { caretLine = visible; html = html.replace(/<\/div>$/, `<span class="caret" style="opacity:${Math.floor(t * 2.5) % 2}"></span></div>`); }
+  $("lines").innerHTML = html;
+  const target = Math.max(0, caretLine - (VIEW_LINES - 2));
+  scrollPos = lerp(scrollPos, target, .18);
+  $("lines").style.transform = `translateY(${-scrollPos * LH}px)`;
+}
+function liveCSS(t) {
+  if (t < CODE_START || t >= CODE_END) return FULL_CSS;
+  const css = CODE.filter((_, i) => t >= lineDone[i]).join("\n");
+  const open = (css.match(/\{/g) || []).length - (css.match(/\}/g) || []).length;
+  return css + "\n}".repeat(Math.max(0, open));
+}
+let lastCSS = null;
+function seekAnimations(t) {
+  const coded = t >= CODE_START && t < CODE_END;
+  for (const a of document.getAnimations()) {
+    if (!a.animationName) continue;
+    a.pause();
+    const inst = a.effect.target.closest(".inst");
+    const ph = Number(inst?.dataset.ph || 0);
+    const start = coded ? startOf(a.animationName) : (FX.hookOffset || 0);
+    a.currentTime = Math.max(0, (t - start + ph) * 1000);
+  }
+}
+
+// ---------- scene ----------
+const W = FX.w, H = FX.h;
+function inst(el, ph = 0) { el.classList.add("inst"); el.dataset.ph = ph; el.style.width = W + "px"; el.style.height = H + "px"; el.innerHTML = FX.html; return el; }
+const hero = inst($("hero"));
+const game = $("game");
+game.innerHTML = (FX.gameHTML || `<div class="ground" style="top:1400px"></div>`) +
+  Array.from({ length: 40 }, (_, i) => `<div class="star" style="left:${(i * 263) % 1060}px; top:${(i * 157) % 700 + 330}px; opacity:${.15 + (i * 37 % 50) / 100}"></div>`).join("");
+const ginst = (FX.game || []).map((g, i) => { const d = document.createElement("div"); game.appendChild(inst(d, g.ph ?? i * .37)); return d; });
+
+function render(t) {
+  const css = liveCSS(t);
+  if (css !== lastCSS) { $("live").textContent = css; lastCSS = css; }
+  const title = $("title"), step = $("step"), code = $("code");
+  const coded = t >= CODE_START && t < CODE_END;
+
+  if (t < CODE_START) { title.innerHTML = T(FX.hook); place(title, 0, 260 - 30 * (1 - seg(t, 0, .5)), 1, seg(t, 0, .5) * (1 - seg(t, 3.0, 3.3))); }
+  else if (t < CODE_END) { title.innerHTML = COMMON.how; place(title, 0, 120, 1, seg(t, 3.4, 3.8) * (1 - seg(t, CODE_END - .4, CODE_END))); }
+  else if (t < GAME_END) { title.innerHTML = COMMON.game + (FX.gameSub ? `<small>${T(FX.gameSub)}</small>` : ""); place(title, 0, 200 - 30 * (1 - seg(t, CODE_END, CODE_END + .5)), 1, seg(t, CODE_END, CODE_END + .5) * (1 - seg(t, GAME_END - .3, GAME_END))); }
+  else place(title, 0, 0, 1, 0);
+
+  const si = STEPS.findIndex((s, i) => t >= s.t0 - .5 && t < (STEPS[i + 1]?.t0 ?? CODE_END) - .5);
+  if (si >= 0) {
+    const s = STEPS[si], end = (STEPS[si + 1]?.t0 ?? CODE_END) - .5;
+    step.firstElementChild.textContent = s.label;
+    place(step, 0, 860, 1, seg(t, s.t0 - .5, s.t0 - .2) * (1 - seg(t, end - .3, end)));
+  } else place(step, 0, 860, 1, 0);
+
+  const codeIn = seg(t, CODE_START, CODE_START + .6) * (1 - seg(t, CODE_END - .5, CODE_END));
+  code.style.transform = `translate(0px, ${980 + 300 * (1 - codeIn)}px)`; code.style.opacity = codeIn;
+  renderCode(t);
+
+  // hero: hook (big, centered), code (top half), outro (below text)
+  const hk = FX.heroHook || { y: 960, s: 2 }, hc = FX.heroCode || { y: 560, s: 1.4 }, ho_ = FX.heroOutro || { y: 1150, s: 1.3 };
+  let y, s, o;
+  if (t < CODE_START) { y = hk.y; s = hk.s; o = 1 - seg(t, 3.0, 3.35); }
+  else if (t < CODE_END) { y = hc.y; s = hc.s; o = seg(t, CODE_START, CODE_START + .4) * (1 - seg(t, CODE_END - .6, CODE_END)); }
+  else if (t >= GAME_END) { y = ho_.y; s = ho_.s; o = seg(t, GAME_END, GAME_END + .6); }
+  else { y = 0; s = 1; o = 0; }
+  place(hero, 540 - W / 2, y - H / 2, s, o);
+
+  const gIn = seg(t, CODE_END - .2, CODE_END + .4) * (1 - seg(t, GAME_END - .4, GAME_END));
+  game.style.opacity = gIn;
+  (FX.game || []).forEach((g, i) => place(ginst[i], g.x - W / 2, g.y - H / 2, g.s, 1));
+  if (FX.onRender) FX.onRender(t, { hero, game, ginst, coded, CODE_END, GAME_END, seg, lerp, clamp });
+
+  const oo = seg(t, GAME_END, GAME_END + .6);
+  $("outro").innerHTML = COMMON.outro;
+  place($("outro"), 0, (FX.outroY || 640) + 30 * (1 - oo), 1, oo);
+
+  seekAnimations(t);
+}
+window.render = render;
+render(0);
+</script>
+</body>
+</html>

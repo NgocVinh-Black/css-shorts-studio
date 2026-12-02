@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #06060d; }
+  body { font-family: "Noto Sans", sans-serif; color: #fff; position: relative; }
+  #bg { position: absolute; inset: 0;
+    background:
+      radial-gradient(900px 700px at 50% 30%, rgba(0,255,255,.10), transparent 70%),
+      radial-gradient(800px 800px at 50% 95%, rgba(255,0,170,.08), transparent 70%),
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/60px 60px,
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/60px 60px,
+      #06060d; }
+  #title { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800;
+    font-size: 84px; line-height: 1.15; letter-spacing: -1px; }
+  #title small { display: block; font-size: 44px; font-weight: 500; color: #9aa3c7; letter-spacing: 0; margin-top: 14px; }
+  .btn { position: absolute; left: 50%; width: 560px; height: 150px; margin-left: -280px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Geist Mono", "Noto Sans Mono", monospace; font-weight: 700; font-size: 54px;
+    letter-spacing: 8px; border-radius: 14px; border: 4px solid transparent; }
+  #code { position: absolute; left: 50px; right: 50px; height: 860px; border-radius: 28px;
+    background: rgba(14,15,28,.92); border: 2px solid rgba(255,255,255,.08);
+    box-shadow: 0 30px 80px rgba(0,0,0,.6); overflow: hidden; }
+  #code .bar { height: 70px; display: flex; align-items: center; gap: 14px; padding: 0 30px;
+    border-bottom: 2px solid rgba(255,255,255,.06); }
+  #code .dot { width: 20px; height: 20px; border-radius: 50%; }
+  #code .fname { margin-left: 18px; color: #7d84a8; font-family: "Geist Mono", monospace; font-size: 28px; }
+  #lines { padding: 26px 40px; font-family: "Geist Mono", "Noto Sans Mono", monospace; font-size: 36px; line-height: 1.5; white-space: pre; }
+  .ln { transition: none; }
+  .sel { color: #ff7ad9; } .prop { color: #7ee7ff; } .val { color: #ffd479; } .pun { color: #8b90ad; } .num { color: #b8f27c; }
+  .caret { display: inline-block; width: 4px; height: 42px; background: #fff; vertical-align: -8px; margin-left: 2px; }
+  #step { position: absolute; left: 0; right: 0; text-align: center; font-size: 46px; font-weight: 700; }
+  #step span { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12); padding: 14px 34px; border-radius: 60px; }
+  #cursor { position: absolute; width: 70px; height: 70px; z-index: 50; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
+  #outro { position: absolute; left: 0; right: 0; text-align: center; font-size: 60px; font-weight: 800; }
+  #outro small { display: block; font-size: 40px; font-weight: 500; color: #9aa3c7; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="title"></div>
+<div id="step"><span></span></div>
+<div class="btn" id="b0">HOVER ME</div>
+<div class="btn" id="b1">HOVER ME</div>
+<div class="btn" id="b2">HOVER ME</div>
+<div id="code">
+  <div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div><div class="fname">style.css</div></div>
+  <div id="lines"></div>
+</div>
+<div id="outro"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.5 14.8 L11.6 21.5 L14.4 20.2 L11.4 13.7 L17.5 13.7 Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2; };
+const seg = (t, a, b) => ease((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+const mix = (c1, c2, k) => c1.map((v, i) => Math.round(lerp(v, c2[i], k)));
+
+const LANG = new URLSearchParams(location.search).get("lang") || "vi";
+const TX = {
+  vi: { s1: "1. Màu, viền và chữ phát sáng", s2: "2. Glow bằng box-shadow", s3: "3. Đổ nền khi hover",
+        hook: "Nút Neon phát sáng<small>chỉ với vài dòng CSS</small>", how: "Cách làm",
+        color: "Đổi màu tuỳ thích<small>chỉ cần thay mã màu #0ff</small>",
+        outro: "Lưu lại để dùng nhé!<small>Follow để xem thêm hiệu ứng CSS</small>" },
+  en: { s1: "1. Color, border & text glow", s2: "2. Glow with box-shadow", s3: "3. Fill on hover",
+        hook: "Glowing Neon Button<small>with just a few lines of CSS</small>", how: "How to make it",
+        color: "Any color you like<small>just swap the #0ff color code</small>",
+        outro: "Save this for later!<small>Follow for more CSS effects</small>" },
+}[LANG];
+document.documentElement.lang = LANG;
+const CODE = [
+  ".neon {",
+  "  color: #0ff;",
+  "  border: 2px solid #0ff;",
+  "  text-shadow: 0 0 10px #0ff;",
+  "  box-shadow: 0 0 20px #0ff,",
+  "        inset 0 0 20px #0ff;",
+  "  transition: .4s;",
+  "}",
+  ".neon:hover {",
+  "  background: #0ff;",
+  "  color: #111;",
+  "  box-shadow: 0 0 60px #0ff,",
+  "              0 0 120px #0ff;",
+  "}",
+];
+const STEPS = [
+  { from: 0, to: 4, t0: 3.8, t1: 8.0, label: TX.s1 },
+  { from: 4, to: 8, t0: 8.8, t1: 12.8, label: TX.s2 },
+  { from: 8, to: 14, t0: 13.6, t1: 18.4, label: TX.s3 },
+];
+// time each line finishes typing
+const lineDone = [];
+STEPS.forEach(s => {
+  const lines = CODE.slice(s.from, s.to);
+  const total = lines.reduce((n, l) => n + l.length, 0);
+  let acc = 0;
+  lines.forEach((l, i) => { acc += l.length; lineDone[s.from + i] = s.t0 + (s.t1 - s.t0) * acc / total; });
+});
+const lineStart = CODE.map((_, i) => {
+  const s = STEPS.find(s => i >= s.from && i < s.to);
+  return i === s.from ? s.t0 : lineDone[i - 1];
+});
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function highlight(line) {
+  const m = line.match(/^(\s*)([\w-]+)(:)(.*)$/);
+  if (!m) {
+    if (/^\s*\}/.test(line)) return `<span class="pun">${esc(line)}</span>`;
+    return esc(line).replace(/^([^\s{]+)/, '<span class="sel">$1</span>').replace(/\{/, '<span class="pun">{</span>');
+  }
+  const val = esc(m[4]).replace(/(#[0-9a-f]+)/gi, '<span class="val">$1</span>')
+    .replace(/(^|\s)(\.?\d+(?:px|s)?)(?=[\s,;])/g, '$1<span class="num">$2</span>')
+    .replace(/([,;])/g, '<span class="pun">$1</span>');
+  return `${m[1]}<span class="prop">${m[2]}</span><span class="pun">:</span>${val}`;
+}
+function renderCode(t) {
+  let html = "", caretPlaced = false;
+  const cur = STEPS.findIndex(s => t >= s.t0 - .4 && t < (STEPS[STEPS.indexOf(s) + 1]?.t0 ?? 99) - .4);
+  CODE.forEach((line, i) => {
+    if (t < lineStart[i]) return;
+    const n = Math.floor(line.length * clamp((t - lineStart[i]) / (lineDone[i] - lineStart[i])));
+    const shown = line.slice(0, n);
+    const s = STEPS.findIndex(s => i >= s.from && i < s.to);
+    const op = (cur === -1 || s === cur) ? 1 : .38;
+    let h = highlight(shown);
+    if (!caretPlaced && t < lineDone[i] + .05) { h += `<span class="caret" style="opacity:${(Math.floor(t*4)%2 || n < line.length) ? 1 : 0}"></span>`; caretPlaced = true; }
+    html += `<div class="ln" style="opacity:${op}">${h || " "}</div>`;
+  });
+  if (!caretPlaced) html = html.replace(/<\/div>$/, `<span class="caret" style="opacity:${Math.floor(t*2.5)%2}"></span></div>`);
+  $("lines").innerHTML = html;
+}
+
+// st: { c, col, bord, ts, glow, p, pulse }
+function styleBtn(el, st) {
+  const c = hex(st.c), grey = [150,155,180], dark = [17,17,17];
+  const base = mix(grey, c, st.col);
+  const txt = mix(base, dark, ease(clamp((st.p - .35) / .5)));
+  el.style.color = rgba(txt, 1);
+  el.style.borderColor = rgba(mix([60,64,90], c, st.bord), 1);
+  el.style.textShadow = `0 0 ${10 * (1 + st.pulse * .5)}px ${rgba(c, st.ts * (1 - st.p))}`;
+  const g = st.glow * (1 + st.pulse * .35);
+  el.style.boxShadow = [
+    `0 0 ${lerp(20, 60, st.p)}px ${rgba(c, Math.min(1, g + st.p))}`,
+    `0 0 ${120 * st.p}px ${rgba(c, st.p)}`,
+    `inset 0 0 20px ${rgba(c, g * (1 - st.p))}`,
+  ].join(",");
+  const w = (st.p * 100).toFixed(2);
+  el.style.background = `linear-gradient(90deg, ${rgba(c, 1)} ${w}%, rgba(0,0,0,0) ${w}%)`;
+}
+function place(el, x, y, s = 1, o = 1) {
+  el.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  el.style.top = "0px"; el.style.opacity = o;
+}
+
+const CY = "#00ffff", PK = "#ff2bd6", LM = "#a6ff00";
+function render(t) {
+  const b0 = $("b0"), b1 = $("b1"), b2 = $("b2"), title = $("title"), code = $("code"), cur = $("cursor"), step = $("step");
+  const pulse = Math.sin(t * Math.PI * 1.25) * .5 + .5;
+
+  // ---------- title ----------
+  if (t < 3.2) {
+    title.innerHTML = TX.hook;
+    place(title, 0, 300 - 30 * (1 - seg(t, 0, .5)), 1, seg(t, 0, .5) * (1 - seg(t, 2.9, 3.2)));
+  } else if (t < 19.6) {
+    title.innerHTML = TX.how;
+    place(title, 0, 150, 1, seg(t, 3.2, 3.6) * (1 - seg(t, 19.2, 19.6)));
+  } else if (t < 24.8) {
+    title.innerHTML = TX.color;
+    place(title, 0, 230 - 30 * (1 - seg(t, 19.6, 20.1)), 1, seg(t, 19.6, 20.1) * (1 - seg(t, 24.4, 24.8)));
+  } else place(title, 0, 0, 1, 0);
+
+  // ---------- step label ----------
+  const si = STEPS.findIndex((s, i) => t >= s.t0 - .5 && t < (STEPS[i + 1]?.t0 ?? 19.2) - .5);
+  if (si >= 0) {
+    const s = STEPS[si];
+    step.firstElementChild.textContent = s.label;
+    const end = (STEPS[si + 1]?.t0 ?? 19.2) - .5;
+    place(step, 0, 860, 1, seg(t, s.t0 - .5, s.t0 - .2) * (1 - seg(t, end - .3, end)));
+  } else place(step, 0, 860, 1, 0);
+
+  // ---------- code panel ----------
+  const codeIn = seg(t, 3.2, 3.8) * (1 - seg(t, 19.2, 19.7));
+  place(code, 0, 980 + 300 * (1 - codeIn), 1, codeIn);
+  renderCode(t);
+
+  // ---------- main button ----------
+  const lineK = i => seg(t, lineDone[i], lineDone[i] + .35);
+  let st, by, bs = 1;
+  const hoverDemo = (a, b) => seg(t, a, a + .45) * (1 - seg(t, b, b + .45));
+  if (t < 3.2) {
+    st = { c: CY, col: 1, bord: 1, ts: 1, glow: 1, p: hoverDemo(1.7, 2.6), pulse };
+    by = 880;
+    const reset = seg(t, 2.9, 3.2);
+    st.col = st.bord = st.ts = st.glow = 1 - reset;
+  } else {
+    st = { c: CY, col: lineK(1), bord: lineK(2), ts: lineK(3), glow: lineK(5), p: hoverDemo(18.6, 19.1) * 0 , pulse: lineK(5) * pulse };
+    st.p = hoverDemo(18.0, 18.9);
+    by = lerp(880, 400, seg(t, 3.2, 3.8));
+    bs = lerp(1, .9, seg(t, 3.2, 3.8));
+  }
+  if (t >= 19.2) {
+    // finale: three buttons
+    const k = seg(t, 19.2, 19.7);
+    st = { c: CY, col: 1, bord: 1, ts: 1, glow: 1, p: hoverDemo(20.8, 21.6), pulse };
+    by = lerp(400, 640, k); bs = lerp(.9, 1, k);
+  }
+  styleBtn(b0, st);
+  place(b0, 0, by, bs, t >= 24.4 ? 1 - seg(t, 24.4, 24.8) : 1);
+
+  const showB = seg(t, 19.6, 20.2) * (1 - seg(t, 24.4, 24.8));
+  styleBtn(b1, { c: PK, col: 1, bord: 1, ts: 1, glow: 1, p: hoverDemo(21.9, 22.7), pulse });
+  styleBtn(b2, { c: LM, col: 1, bord: 1, ts: 1, glow: 1, p: hoverDemo(23.0, 23.8), pulse });
+  place(b1, 0, 900 + 40 * (1 - showB), 1, showB);
+  place(b2, 0, 1160 + 40 * (1 - showB), 1, showB);
+
+  // ---------- cursor ----------
+  const path = [ // [time, x, y]
+    [0, 1150, 1500], [1.0, 1150, 1500], [1.6, 690, 990], [2.7, 690, 990], [3.2, 1150, 1300],
+    [17.4, 1150, 820], [17.9, 700, 510], [19.0, 700, 510], [19.6, 1150, 900],
+    [20.2, 1150, 900], [20.7, 700, 750], [21.7, 700, 750], [21.9, 700, 1010], [22.8, 700, 1010],
+    [23.0, 700, 1270], [23.9, 700, 1270], [24.6, 1150, 1500], [99, 1150, 1500],
+  ];
+  let i = 0; while (path[i + 1][0] <= t) i++;
+  const [ta, xa, ya] = path[i], [tb, xb, yb] = path[i + 1];
+  const k = ease((t - ta) / (tb - ta));
+  cur.style.left = lerp(xa, xb, k) + "px"; cur.style.top = lerp(ya, yb, k) + "px";
+
+  // ---------- outro ----------
+  const o = seg(t, 24.8, 25.4);
+  $("outro").innerHTML = TX.outro;
+  place($("outro"), 0, 860 + 30 * (1 - o), 1, o);
+  if (t > 24.8) {
+    styleBtn(b0, { c: CY, col: 1, bord: 1, ts: 1, glow: 1, p: 0, pulse });
+    place(b0, 0, 1120, 1, o);
+  }
+}
+window.render = render;
+window.DURATION = 27;
+render(0);
+</script>
+</body>
+</html>
