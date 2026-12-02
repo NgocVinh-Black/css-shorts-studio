@@ -73,5 +73,7 @@ tools/
   music.py         tạo nhạc lo-fi (piano điện, bass, trống, tiếng rè đĩa than)
   build.sh         ghi hình EN + VI, tạo nhạc, ghép thành video
   preview.sh       chụp vài khung hình để xem trước
+  sprite/          xử lý sprite sheet AI tạo: xóa nền, cắt khung, tạo khung trung gian, shader lửa
+                   (xem tools/sprite/README.md)
 out/               video và ảnh xuất ra (không đưa lên git)
 ```
