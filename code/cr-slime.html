@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!-- Pixel Slime - HTML + CSS + JS, no images -
+     Video: https://www.youtube.com/@Zone-C.Official  ·  Based on patch-gg/pixelfx (MIT) -->
+<html><head><meta charset="utf-8"><title>cr-slime</title>
+<style>
+body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0d0b1a; }
+body > div { zoom: 4; }  /* pixel art is drawn at 1x: show it 4x bigger */
+.slime {
+  position: relative;
+  width: 88px; height: 120px;
+}
+.slime i {
+  position: absolute;
+  left: 8px; top: 64px;
+  width: 4px; height: 4px;
+  box-shadow: var(--a);
+  filter: drop-shadow(0 0 8px #3ccf5a88);
+}
+.slime i {
+  animation: squish 1.8s steps(1)
+    infinite, hop 1.8s steps(12)
+    infinite;
+}
+@keyframes squish {
+  35%, 45% { box-shadow: var(--b); }
+  75%, 85% { box-shadow: var(--b); }
+  0%, 34%, 46%, 74%, 86%, to {
+    box-shadow: var(--a); }
+}
+@keyframes hop {
+  46% { translate: 0 0; }
+  60% { translate: 0 -40px; }
+  74% { translate: 0 0; }
+}
+.slime b {
+  position: absolute;
+  left: 40px; top: 108px;
+  width: 4px; height: 4px;
+  background: #3ccf5a;
+  opacity: 0;
+  animation: goo 1.8s steps(9)
+    infinite;
+}
+@keyframes goo {
+  0%, 73% { opacity: 0; }
+  74% { opacity: 1; translate: 0 0; }
+  80% { translate: var(--x) -16px; }
+  86% { opacity: 1;
+    translate: calc(var(--x) * 1.6) 0; }
+  87%, to { opacity: 0; }
+}
+.slime b { --x: -24px; }
+.slime b + b { --x: 24px; }
+.slime b + b + b { --x: 8px; }
+</style></head>
+<body>
+<div class="slime"><i></i><b></b><b></b><b></b></div>
+<script>
+const C = {
+  k: "#0d3b1e", d: "#1f8a3a",
+  g: "#3ccf5a", l: "#a6f5a0",
+  w: "#f0fff0"
+};
+const px = (art) => art.trim()
+  .split("\n").flatMap((r, y) =>
+  [...r.trim()].map((c, x) => C[c] &&
+  `${x*4+4}px ${y*4+4}px ${C[c]}`))
+  .filter(Boolean).join();
+const A = `
+  .....kkkkkk.....
+  ...kkggggggkk...
+  ..kggllggggggk..
+  .kgglwlgggggggk.
+  .kggllggggggggk.
+  kgggggggggggggdk
+  kggggkggggkgggdk
+  kggggkggggkgggdk
+  kgggggggggggggdk
+  kdggggggggggggdk
+  .kddddddddddddk.
+  ..kkkkkkkkkkkk..
+`;
+const B = `
+  ................
+  ................
+  ................
+  ...kkkkkkkkkk...
+  .kkgglggggggggk.
+  kgglwlgggggggggk
+  kggggkggggkggggk
+  kggggggggggggggk
+  kdggggggggggggdk
+  kddddddddddddddk
+  kdddddddddddddkk
+  kkkkkkkkkkkkkkkk
+`;
+const el =
+  document.querySelector(".slime i");
+el.style.setProperty("--a", px(A));
+el.style.setProperty("--b", px(B));
+</script>
+</body></html>

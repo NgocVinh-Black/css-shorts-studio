@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- Pixel Bird - HTML + CSS + JS, no images -
+     Video: https://www.youtube.com/@Zone-C.Official  ·  Based on patch-gg/pixelfx (MIT) -->
+<html><head><meta charset="utf-8"><title>cr-bird</title>
+<style>
+body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0d0b1a; }
+body > div { zoom: 4; }  /* pixel art is drawn at 1x: show it 4x bigger */
+.bird {
+  position: relative;
+  width: 120px; height: 90px;
+}
+.bird i {
+  position: absolute;
+  left: 28px; top: 24px;
+  width: 4px; height: 4px;
+  box-shadow: var(--a);
+  filter: drop-shadow(0 0 8px #7fb0ff66);
+}
+.bird i {
+  animation: flap .36s steps(1) infinite,
+    glide 2.4s steps(12) infinite;
+}
+@keyframes flap {
+  50%, to { box-shadow: var(--b); }
+}
+@keyframes glide {
+  50% { translate: 0 -12px; }
+}
+.bird s {
+  position: absolute;
+  left: 20px; top: 44px;
+  width: 4px; height: 4px;
+  background: #cfe2ff;
+  width: 16px;
+  animation: air .6s steps(6)
+    infinite;
+}
+@keyframes air {
+  to { translate: -40px 0; opacity: 0; }
+}
+.bird s + s { top: 60px;
+  animation-delay: -.3s; }
+</style></head>
+<body>
+<div class="bird"><i></i><s></s><s></s></div>
+<script>
+const C = {
+  b: "#2f6fd6", l: "#7fb0ff",
+  o: "#ff7a2a", y: "#ffd23f",
+  e: "#0b0b14", w: "#ffffff",
+  k: "#3a2a1a"
+};
+const px = (art) => art.trim()
+  .split("\n").flatMap((r, y) =>
+  [...r.trim()].map((c, x) => C[c] &&
+  `${x*4+4}px ${y*4+4}px ${C[c]}`))
+  .filter(Boolean).join();
+const A = `
+  ......bb........
+  .....blb........
+  ....bllb...bbb..
+  ....blbb..bbwbb.
+  bbb.bbbbbbbbebyy
+  .bbbbbbbbbbbbb..
+  ..bboooooobbb...
+  ....oooooob.....
+  .....k...k......
+`;
+const B = `
+  ................
+  ................
+  ...........bbb..
+  ..........bbwbb.
+  bbb.bbbbbbbbebyy
+  .bbbbllbbbbbbb..
+  ..bbbllboooob...
+  ....bllbooob....
+  .....bbk.k......
+`;
+const el =
+  document.querySelector(".bird i");
+el.style.setProperty("--a", px(A));
+el.style.setProperty("--b", px(B));
+</script>
+</body></html>

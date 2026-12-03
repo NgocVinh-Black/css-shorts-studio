@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- Pixel Jellyfish - HTML + CSS + JS, no images -
+     Video: https://www.youtube.com/@Zone-C.Official  ·  Based on patch-gg/pixelfx (MIT) -->
+<html><head><meta charset="utf-8"><title>cr-jellyfish</title>
+<style>
+body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0d0b1a; }
+body > div { zoom: 4; }  /* pixel art is drawn at 1x: show it 4x bigger */
+.jelly {
+  position: relative;
+  width: 100px; height: 130px;
+}
+.jelly i {
+  position: absolute;
+  left: 20px; top: 30px;
+  width: 4px; height: 4px;
+  box-shadow: var(--a);
+  filter: drop-shadow(0 0 8px #c56cf0);
+}
+.jelly i {
+  animation: pulse 1.6s steps(1) infinite,
+    rise 1.6s steps(8) infinite;
+}
+@keyframes pulse {
+  50%, to { box-shadow: var(--b); }
+}
+@keyframes rise {
+  50% { translate: 0 0; }
+  to { translate: 0 -12px; }
+}
+.jelly s {
+  position: absolute;
+  left: 76px; top: 70px;
+  width: 4px; height: 4px;
+  background: #8cf;
+  animation: bubble 2s steps(10)
+    infinite;
+}
+@keyframes bubble {
+  to { translate: 4px -64px; opacity: 0; }
+}
+.jelly s + s { left: 16px;
+  animation-delay: -.7s; }
+.jelly s + s + s { left: 60px;
+  animation-delay: -1.4s; }
+</style></head>
+<body>
+<div class="jelly"><i></i><s></s><s></s><s></s></div>
+<script>
+const C = {
+  p: "#c56cf0", l: "#e8b4ff",
+  w: "#fff0ff", d: "#6a2c91",
+  t: "#9b59d0"
+};
+const px = (art) => art.trim()
+  .split("\n").flatMap((r, y) =>
+  [...r.trim()].map((c, x) => C[c] &&
+  `${x*4+4}px ${y*4+4}px ${C[c]}`))
+  .filter(Boolean).join();
+const A = `
+  ....pppppp....
+  ..ppllllllpp..
+  .pllwwwwwwllp.
+  .pllwwwwwwllp.
+  pllllllllllllp
+  pdpdpdpdpdpdpd
+  .t..t..t..t...
+  .t...t..t..t..
+  ..t..t...t..t.
+  ..t...t..t...t
+  .t...t...t..t.
+  ...t...t...t..
+`;
+const B = `
+  .....pppp.....
+  ....pllllp....
+  ...plwwwwlp...
+  ...plwwwwlp...
+  ..pllllllllp..
+  ..pdpdpdpdpd..
+  ...t..t..t.t..
+  ..t..t..t..t..
+  ..t...t..t..t.
+  .t...t..t...t.
+  .t..t...t..t..
+  ..t...t...t...
+`;
+const el =
+  document.querySelector(".jelly i");
+el.style.setProperty("--a", px(A));
+el.style.setProperty("--b", px(B));
+</script>
+</body></html>

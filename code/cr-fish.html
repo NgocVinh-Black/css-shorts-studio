@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- Pixel Fish School - HTML + CSS + JS, no images -
+     Video: https://www.youtube.com/@Zone-C.Official  ·  Based on patch-gg/pixelfx (MIT) -->
+<html><head><meta charset="utf-8"><title>cr-fish</title>
+<style>
+body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0d0b1a; }
+body > div { zoom: 4; }  /* pixel art is drawn at 1x: show it 4x bigger */
+.school {
+  position: relative;
+  width: 200px; height: 130px;
+}
+.school i {
+  position: absolute;
+  --n: sibling-index();
+  left: calc(mod(var(--n) * 53px, 150px));
+  top: calc(mod(var(--n) * 37px, 100px));
+  width: 4px; height: 4px;
+  box-shadow: var(--a);
+  filter: drop-shadow(0 0 6px #3a8fd0);
+}
+.school i {
+  animation: swim 1.2s steps(6) infinite
+    alternate;
+  animation-delay: calc(var(--n) * -.3s);
+}
+@keyframes swim {
+  to { translate: -12px -4px; }
+}
+.school { animation: tide 4.8s
+  steps(24) infinite; }
+@keyframes tide {
+  50% { translate: -16px 8px; }
+}
+</style></head>
+<body>
+<div class="school"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<script>
+const C = {
+  d: "#1c4f9c", b: "#3a8fd0",
+  l: "#9fd8ff", o: "#ff8a2a",
+  k: "#0b1626"
+};
+const px = (art) => art.trim()
+  .split("\n").flatMap((r, y) =>
+  [...r.trim()].map((c, x) => C[c] &&
+  `${x*4+4}px ${y*4+4}px ${C[c]}`))
+  .filter(Boolean).join();
+const A = `
+  ....dddd....
+  ..dbbbbbbd.d
+  .dklllllbbdd
+  dllooooollbd
+  .dbbbbbbbd.d
+  ..dddddd....
+`;
+for (const f of
+  document.querySelectorAll(".school i"))
+  f.style.setProperty("--a", px(A));
+</script>
+</body></html>

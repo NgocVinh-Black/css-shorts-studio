@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- Pixel Fire - pure CSS, no images -
+     Video: https://www.youtube.com/@Zone-C.Official  ·  Based on patch-gg/pixelfx (MIT) -->
+<html><head><meta charset="utf-8"><title>pf-campfire</title>
+<style>
+body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0d0b1a; }
+body > div { zoom: 4; }  /* pixel art is drawn at 1x: show it 4x bigger */
+.fire {
+  position: relative;
+  width: 164px; height: 220px;
+}
+.fire p {
+  position: absolute; inset: 0 0 24px;
+  display: flex; align-items: flex-end;
+  justify-content: center;
+  filter: drop-shadow(0 -4px #8a1f17)
+    drop-shadow(0 0 18px #ff8a2a88);
+}
+.fire i {
+  --i: sibling-index();
+  --d: abs(var(--i) - 13);
+  --h: calc((13 - var(--d)) * 8px
+    + sin(var(--i) * .95) * 18px + 8px);
+  width: 4px;
+  height: round(var(--h)
+    * var(--k, 1), 4px);
+  background: linear-gradient(
+    #c9281f 8px, #f2561d 0 16px,
+    #ff8a2a 0 32px, #ffc23d 0 52px,
+    #ffe26b 0 76px, #fff3a6 0);
+}
+@property --k {
+  syntax: "<number>";
+  inherits: false; initial-value: 1;
+}
+.fire i {
+  animation: lick .5s ease-in-out
+    infinite alternate;
+  animation-delay: calc(
+    sin(var(--i) * .6) * .4s - .5s);
+}
+@keyframes lick {
+  from { --k: 1.08; } to { --k: .72; }
+}
+.fire::before {
+  content: ""; position: absolute;
+  left: 20px; bottom: 26px;
+  width: 124px; height: 16px;
+  background: #24130f;
+  box-shadow: inset 0 4px #5a3520,
+    inset 8px 0 #8a5a34,
+    inset -8px 0 #8a5a34,
+    0 0 0 4px #0e080a;
+}
+.fire::after {
+  content: ""; position: absolute;
+  left: 12px; bottom: 8px;
+  width: 140px; height: 20px;
+  background: linear-gradient(90deg,
+    #0e080a 64px, #ffc23d 0 72px,
+    #0e080a 0 80px, #3b2216 0);
+  box-shadow: inset 0 4px #8a5a34,
+    inset 0 -4px #24130f,
+    inset 8px 0 #b9884f,
+    inset -8px 0 #b9884f,
+    0 0 0 4px #0e080a;
+}
+.fire b {
+  position: absolute; bottom: 112px;
+  left: 76px; width: 8px; height: 8px;
+  background: #ffe26b;
+  animation: puff .7s steps(7) infinite;
+}
+@keyframes puff {
+  40% { background: #ff8a2a; }
+  to { translate: 4px -56px;
+       background: #8a1f17; opacity: 0; }
+}
+.fire b:nth-of-type(2) { left: 52px;
+  bottom: 84px; animation-delay: -.25s; }
+.fire b:nth-of-type(3) { left: 104px;
+  bottom: 88px; animation-delay: -.5s; }
+.fire s {
+  position: absolute; bottom: 120px;
+  left: 68px; width: 4px; height: 4px;
+  background: #fff3a6;
+  animation: ember 1.6s steps(20)
+    infinite;
+}
+@keyframes ember {
+  50% { background: #ffc23d; }
+  to { translate: 16px -140px;
+       background: #c9281f; opacity: 0; }
+}
+.fire s:nth-of-type(2) { left: 96px;
+  animation-delay: -.6s; }
+.fire s:nth-of-type(3) { left: 84px;
+  animation-delay: -1.1s; }
+.fire u {
+  position: absolute; bottom: 168px;
+  left: 72px; width: 12px; height: 12px;
+  background: #6b5a66; opacity: 0;
+  animation: smoke 2.4s steps(12)
+    infinite;
+}
+@keyframes smoke {
+  20% { opacity: .5; }
+  to { translate: -12px -48px;
+       opacity: 0; }
+}
+.fire u + u { animation-delay: -1.2s; }
+</style></head>
+<body>
+<div class="fire"><p><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p><b></b><b></b><b></b><s></s><s></s><s></s><u></u><u></u></div>
+</body></html>

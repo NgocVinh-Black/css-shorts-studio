@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- Pixel Flying Skull - HTML + CSS + JS, no images -
+     Video: https://www.youtube.com/@Zone-C.Official  ·  Based on patch-gg/pixelfx (MIT) -->
+<html><head><meta charset="utf-8"><title>cr-skull</title>
+<style>
+body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0d0b1a; }
+body > div { zoom: 4; }  /* pixel art is drawn at 1x: show it 4x bigger */
+.skull {
+  position: relative;
+  width: 100px; height: 130px;
+}
+.skull i {
+  position: absolute;
+  left: 20px; top: 52px;
+  width: 4px; height: 4px;
+  box-shadow: var(--a);
+  filter: drop-shadow(0 0 8px #ff8a2a55);
+}
+.skull u {
+  position: absolute;
+  left: 20px; top: 28px;
+  width: 4px; height: 4px;
+  box-shadow: var(--a);
+  filter: drop-shadow(0 0 10px #ff8a2a);
+}
+.skull u {
+  animation: burn .24s steps(1) infinite;
+}
+@keyframes burn {
+  50%, to { box-shadow: var(--b); }
+}
+.skull { animation: bob 2.4s steps(8)
+  infinite alternate; }
+@keyframes bob {
+  to { translate: 0 -12px; }
+}
+.skull s {
+  position: absolute;
+  left: 44px; top: 28px;
+  width: 4px; height: 4px;
+  background: #ffc23d;
+  animation: ember 1.2s steps(12)
+    infinite;
+}
+@keyframes ember {
+  to { translate: var(--x) -60px;
+       background: #c9281f; opacity: 0; }
+}
+.skull s { --x: -12px; }
+.skull s + s { --x: 10px;
+  animation-delay: -.4s; }
+.skull s + s + s { --x: 2px;
+  animation-delay: -.8s; }
+</style></head>
+<body>
+<div class="skull"><u></u><i></i><s></s><s></s><s></s></div>
+<script>
+const C = {
+  w: "#f2e6c8", s: "#c9b48f",
+  k: "#2a1a14", y: "#ffe26b",
+  o: "#ff8a2a", r: "#f2561d",
+  f: "#fff3a6"
+};
+const px = (art) => art.trim()
+  .split("\n").flatMap((r, y) =>
+  [...r.trim()].map((c, x) => C[c] &&
+  `${x*4+4}px ${y*4+4}px ${C[c]}`))
+  .filter(Boolean).join();
+const S = `
+  ...kwwwwwwk...
+  ..kwwwwwwwwsk.
+  ..kwkkwwkkwsk.
+  ..kwkkwwkkwsk.
+  ..kwwwwkwwwsk.
+  ...kwwwwwwsk..
+  ...kwkwkwksk..
+  ....kkkkkkk...
+`;
+const F = `
+  ......r.......
+  .....ror......
+  ....royor..r..
+  ...royyyor.ro.
+  ..royyfyyoro..
+  ..royyffyyor..
+`;
+const G = `
+  ..r...........
+  .ror....r.....
+  ..roo..ror....
+  ...royyyor....
+  ..royyfyyoro..
+  ..royyffyyor..
+`;
+const sk =
+  document.querySelector(".skull i");
+sk.style.setProperty("--a", px(S));
+const fl =
+  document.querySelector(".skull u");
+fl.style.setProperty("--a", px(F));
+fl.style.setProperty("--b", px(G));
+</script>
+</body></html>

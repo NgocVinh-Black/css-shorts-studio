@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!-- Pixel Butterfly - HTML + CSS + JS, no images -
+     Video: https://www.youtube.com/@Zone-C.Official  ·  Based on patch-gg/pixelfx (MIT) -->
+<html><head><meta charset="utf-8"><title>cr-butterfly</title>
+<style>
+body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0d0b1a; }
+body > div { zoom: 4; }  /* pixel art is drawn at 1x: show it 4x bigger */
+.fly {
+  position: relative;
+  width: 120px; height: 110px;
+}
+.fly i {
+  position: absolute;
+  left: 30px; top: 30px;
+  width: 4px; height: 4px;
+  box-shadow: var(--a);
+  filter: drop-shadow(0 0 8px #3fa9ff);
+}
+.fly i {
+  animation: flap .26s steps(1) infinite,
+    drift 3.2s steps(32) infinite;
+}
+@keyframes flap {
+  50%, to { box-shadow: var(--b); }
+}
+@keyframes drift {
+  25% { translate: 16px -12px; }
+  50% { translate: -8px -20px; }
+  75% { translate: -16px -4px; }
+}
+.fly s {
+  position: absolute;
+  left: 56px; top: 60px;
+  width: 4px; height: 4px;
+  background: #cff;
+  animation: glint 1.2s steps(6)
+    infinite;
+}
+@keyframes glint {
+  50% { box-shadow: 0 0 6px #9fd8ff; }
+  to { translate: var(--x) 28px;
+       opacity: 0; }
+}
+.fly s { --x: -20px; }
+.fly s + s { --x: 16px;
+  animation-delay: -.4s; }
+.fly s + s + s { --x: -4px;
+  animation-delay: -.8s; }
+</style></head>
+<body>
+<div class="fly"><i></i><s></s><s></s><s></s></div>
+<script>
+const C = {
+  c: "#3fa9ff", l: "#9fd8ff",
+  d: "#1c4f9c", y: "#ffd23f",
+  k: "#101828"
+};
+const px = (art) => art.trim()
+  .split("\n").flatMap((r, y) =>
+  [...r.trim()].map((c, x) => C[c] &&
+  `${x*4+4}px ${y*4+4}px ${C[c]}`))
+  .filter(Boolean).join();
+const A = `
+  .dd.........dd.
+  dccd.......dccd
+  dclcd.k.k.dclcd
+  dcllcd.k.dcllcd
+  dccccdkkkdccccd
+  .dcccdkkkdcccd.
+  ..ddcdkkkdcdd..
+  .dccdykkkydccd.
+  dcydd.kkk.ddycd
+  dyyd..kkk..dyyd
+  .dd....k....dd.
+`;
+const B = `
+  ..d.........d..
+  ..dd.......dd..
+  ..dcd.k.k.dcd..
+  ..dlcd.k.dcld..
+  ...dcdkkkdcd...
+  ...dcdkkkdcd...
+  ....ddkkkdd....
+  ....dykkkyd....
+  ....ddkkkdd....
+  ......kkk......
+  .......k.......
+`;
+const el =
+  document.querySelector(".fly i");
+el.style.setProperty("--a", px(A));
+el.style.setProperty("--b", px(B));
+</script>
+</body></html>

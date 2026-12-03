@@ -97,5 +97,7 @@ tools/
   sprite/          xử lý sprite sheet AI tạo: xóa nền, cắt khung, tạo khung trung gian, shader lửa
                    (xem tools/sprite/README.md)
 out/               video thành phẩm (có trên git); out/tmp, out/preview bị bỏ qua
-AGENT.md           hướng dẫn cho Claude/agent làm tiếp video (CLAUDE.md trỏ tới file này)
+CLAUDE.md          hướng dẫn cho Claude làm tiếp video (AGENT.md trỏ tới file này)
+code/              mỗi hiệu ứng thành một trang HTML hoàn chỉnh (tools/export-html.mjs)
+publish/           tiêu đề, mô tả, hashtag, lịch đăng YouTube
 ```

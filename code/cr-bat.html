@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Pixel Bat - HTML + CSS + JS, no images -
+     Video: https://www.youtube.com/@Zone-C.Official  ·  Based on patch-gg/pixelfx (MIT) -->
+<html><head><meta charset="utf-8"><title>cr-bat</title>
+<style>
+body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0d0b1a; }
+body > div { zoom: 4; }  /* pixel art is drawn at 1x: show it 4x bigger */
+.bat {
+  position: relative;
+  width: 140px; height: 100px;
+}
+.bat i {
+  position: absolute;
+  left: 36px; top: 30px;
+  width: 4px; height: 4px;
+  box-shadow: var(--a);
+  filter: drop-shadow(0 0 8px #ff4d6d88);
+}
+.bat i {
+  animation: flap .3s steps(1) infinite,
+    fly 2.4s steps(24) infinite;
+}
+@keyframes flap {
+  50%, to { box-shadow: var(--b); }
+}
+@keyframes fly {
+  25% { translate: 28px -10px; }
+  50% { translate: 0 0; }
+  75% { translate: -28px -10px; }
+}
+</style></head>
+<body>
+<div class="bat"><i></i></div>
+<script>
+const C = {
+  k: "#1a0f1f", p: "#4a2a4f",
+  m: "#7a4a7f", r: "#ff4d6d"
+};
+const px = (art) => art.trim()
+  .split("\n").flatMap((r, y) =>
+  [...r.trim()].map((c, x) => C[c] &&
+  `${x*4+4}px ${y*4+4}px ${C[c]}`))
+  .filter(Boolean).join();
+const A = `
+  p...............p
+  pp.............pp
+  pmp...k...k...pmp
+  pmmp..kkkkk..pmmp
+  .pmmpkkrkrkkpmmp.
+  ..pmmkkkkkkkmmp..
+  ...ppkkkkkkkpp...
+  ......kkkkk......
+  .......k.k.......
+`;
+const B = `
+  .................
+  .................
+  ......k...k......
+  ......kkkkk......
+  .....kkrkrkk.....
+  ..ppmkkkkkkkmpp..
+  .pmmmpkkkkkpmmmp.
+  pmp..p.kkk.p..pmp
+  p......k.k......p
+`;
+const el =
+  document.querySelector(".bat i");
+el.style.setProperty("--a", px(A));
+el.style.setProperty("--b", px(B));
+</script>
+</body></html>
