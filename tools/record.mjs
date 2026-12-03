@@ -41,7 +41,7 @@ const D = dur === "auto" ? await page.evaluate(() => window.DURATION) : Number(d
 const n = Math.round(D * Number(fps));
 console.log(`recording ${scene}: ${D.toFixed(2)}s, ${n} frames`);
 const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", fps, "-c:v", "mjpeg", "-i", "-",
-  "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", out], { stdio: ["pipe", "inherit", "inherit"] });
+  "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-vf", "scale=in_range=full:out_range=tv,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
 for (let f = 0; f < n; f++) {
   await page.evaluate(t => window.render(t), f / Number(fps));
   const buf = await page.screenshot({ type: "jpeg", quality: 95 });

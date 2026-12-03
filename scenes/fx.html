@@ -76,7 +76,11 @@ const lerp = (a, b, k) => a + (b - a) * k;
 function place(el, x, y, s = 1, o = 1) { el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; el.style.opacity = o; }
 
 // ---------- timeline ----------
-const CODE = FX.code, FULL_CSS = CODE.join("\n");
+const CODE = FX.code;
+// steps marked { js: true } hold JavaScript: shown in the code panel like the CSS, but not added to the
+// stylesheet; each one runs (scoped to one copy of the effect) once it has been typed in full.
+const isJS = CODE.map((_, i) => !!FX.steps.find(s => s.js && i >= s.from && i < s.to));
+const FULL_CSS = CODE.filter((_, i) => !isJS[i]).join("\n");
 const CPS = FX.cps || 58, GAP = .8;
 const CODE_START = 3.4;
 let tt = CODE_START + .5;
@@ -156,7 +160,7 @@ function renderCode(t) {
 }
 function liveCSS(t) {
   if (t < CODE_START || t >= CODE_END) return FULL_CSS;
-  const css = CODE.filter((_, i) => t >= lineDone[i]).join("\n");
+  const css = CODE.filter((_, i) => !isJS[i] && t >= lineDone[i]).join("\n");
   const open = (css.match(/\{/g) || []).length - (css.match(/\}/g) || []).length;
   return css + "\n}".repeat(Math.max(0, open));
 }
@@ -177,12 +181,28 @@ function seekAnimations(t) {
 const W = FX.w, H = FX.h;
 function inst(el, ph = 0) { el.classList.add("inst"); el.dataset.ph = ph; el.style.width = W + "px"; el.style.height = H + "px"; el.innerHTML = FX.html; return el; }
 const hero = inst($("hero"));
+// run the JS steps that are done, with `document` scoped to one copy of the effect
+function runJS(root, upto) {
+  const src = STEPS.filter((s, k) => s.js && k < upto).map(s => CODE.slice(s.from, s.to).join("\n")).join("\n");
+  if (!src) return;
+  const doc = { querySelector: q => root.querySelector(q), querySelectorAll: q => root.querySelectorAll(q) };
+  new Function("document", src)(doc);
+}
+let heroJS = -1;
+function heroScript(t) {
+  const coded = t >= CODE_START && t < CODE_END;
+  const upto = coded ? STEPS.filter(s => t >= s.t1).length : STEPS.length;
+  const key = STEPS.slice(0, upto).filter(s => s.js).length;
+  if (key === heroJS) return;
+  heroJS = key; hero.innerHTML = FX.html; runJS(hero, upto);
+}
 const game = $("game");
 game.innerHTML = (FX.gameHTML || `<div class="ground" style="top:1400px"></div>`) +
   Array.from({ length: 40 }, (_, i) => `<div class="star" style="left:${(i * 263) % 1060}px; top:${(i * 157) % 700 + 330}px; opacity:${.15 + (i * 37 % 50) / 100}"></div>`).join("");
-const ginst = (FX.game || []).map((g, i) => { const d = document.createElement("div"); game.appendChild(inst(d, g.ph ?? i * .37)); return d; });
+const ginst = (FX.game || []).map((g, i) => { const d = document.createElement("div"); game.appendChild(inst(d, g.ph ?? i * .37)); runJS(d, STEPS.length); return d; });
 
 function render(t) {
+  heroScript(t);
   const css = liveCSS(t);
   if (css !== lastCSS) { $("live").textContent = css; lastCSS = css; }
   const title = $("title"), step = $("step"), code = $("code");
